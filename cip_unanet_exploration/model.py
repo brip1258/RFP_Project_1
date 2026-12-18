@@ -1,5 +1,5 @@
 from pulearn import ElkanotoPuClassifier
-from imblearn.ensemble import BalancedRandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import classification_report, precision_recall_curve
 from sklearn.model_selection import train_test_split
@@ -28,7 +28,7 @@ def ingest_data():
         stop_words='english'
     )
 
-    X = vectorizer.fit_transform(df['Description']).toarray()
+    X = vectorizer.fit_transform(df['Project']).toarray()
     y = df['Lead'].replace(0, -1).to_numpy()
     combined_data = np.column_stack((X, y))
     np.savetxt('output.txt', combined_data, delimiter=',')
@@ -45,7 +45,7 @@ if __name__ == "__main__":
     X, y = ingest_data() 
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y)
 
-    rf = BalancedRandomForestClassifier()
+    rf = RandomForestClassifier()
     pu_estimator = ElkanotoPuClassifier(estimator=rf, hold_out_ratio=0.1)
     pu_estimator.fit(X_train, y_train)
     y_predict = pu_estimator.predict(X_test)
